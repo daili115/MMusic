@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -211,6 +212,8 @@ fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
     showMore: Boolean = true,
+    moreText: String = "更多",
+    moreExpanded: Boolean = false,
     onMoreClick: () -> Unit = {}
 ) {
     Row(
@@ -230,15 +233,18 @@ fun SectionHeader(
         if (showMore) {
             TextButton(onClick = onMoreClick) {
                 Text(
-                    text = "更多",
+                    text = moreText,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Icon(
                     imageVector = Icons.Filled.KeyboardArrowRight,
-                    contentDescription = "更多",
+                    contentDescription = moreText,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier
+                        .size(16.dp)
+                        // 展开态箭头指向上方（收起），折叠态指向右侧（更多）
+                        .rotate(if (moreExpanded) -90f else 0f)
                 )
             }
         }

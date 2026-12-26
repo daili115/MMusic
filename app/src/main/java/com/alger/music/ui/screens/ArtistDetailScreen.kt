@@ -56,6 +56,9 @@ fun ArtistDetailScreen(
         return
     }
 
+    // 「专辑」区块展开态：点击「更多」在页内展开为三列网格，再次点击「收起」还原横滑列表
+    var albumsExpanded by remember { mutableStateOf(false) }
+
     LazyColumn(
         modifier = modifier.fillMaxSize()
     ) {
@@ -94,23 +97,54 @@ fun ArtistDetailScreen(
                 SectionHeader(
                     title = "专辑",
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    onMoreClick = {}
+                    moreText = if (albumsExpanded) "收起" else "更多",
+                    moreExpanded = albumsExpanded,
+                    onMoreClick = { albumsExpanded = !albumsExpanded }
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(
-                        items = albums,
-                        key = { album -> album.id }
-                    ) { album ->
-                        AlbumItem(
-                            album = album,
-                            onClick = { onAlbumClick(album) }
-                        )
+                if (albumsExpanded) {
+                    // 展开态：三列网格一次纵览全部专辑（避免横向长列表反复滑动）
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        albums.chunked(3).forEach { rowAlbums ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                rowAlbums.forEach { album ->
+                                    AlbumItem(
+                                        album = album,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { onAlbumClick(album) }
+                                    )
+                                }
+                                // 末行不足三列时用等宽占位补齐，保证封面尺寸与上一行一致
+                                repeat(3 - rowAlbums.size) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(
+                            items = albums,
+                            key = { album -> album.id }
+                        ) { album ->
+                            AlbumItem(
+                                album = album,
+                                onClick = { onAlbumClick(album) }
+                            )
+                        }
                     }
                 }
             }

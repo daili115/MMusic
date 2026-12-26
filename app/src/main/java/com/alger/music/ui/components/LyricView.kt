@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp as colorLerp
 import androidx.compose.ui.text.AnnotatedString
@@ -126,38 +127,36 @@ fun LyricView(
         }
         val bottomPad = maxHeight * bottomPadFraction
 
-        // 上下边缘羽化：TV 与横屏沉浸模式共用（横屏顶部紧邻歌名，顶部羽化更短）
-        val useEdgeFade = tvMode || landscapeMode
-
+        // 上下边缘羽化：TV / 横屏沉浸 / 手机竖屏统一开启，让歌词在容器上下边界柔和淡出而不是硬裁切
         val listModifier = Modifier
             .fillMaxSize()
             .padding(horizontal = if (tvMode || landscapeMode) 0.dp else 28.dp)
-            .let { base ->
-                if (!useEdgeFade) {
-                    base
-                } else {
-                    // TV 版上下边缘柔化遮罩：让已唱歌词在顶部柔和淡出，避免与歌名/歌手产生视觉碰撞
-                    base
-                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                        .drawWithContent {
-                            drawContent()
-                            val h = size.height
-                            if (h > 0f) {
-                                val topStopPx = (if (tvMode) 36.dp else 20.dp).toPx()
-                                val bottomFadePx = (if (tvMode) 56.dp else 44.dp).toPx()
-                                val topStop = (topStopPx / h).coerceIn(0.02f, 0.22f)
-                                val bottomStop = (1f - bottomFadePx / h).coerceIn(0.75f, 0.98f)
-                                drawRect(
-                                    brush = Brush.verticalGradient(
-                                        0f to Color.Transparent,
-                                        topStop to Color.Black,
-                                        bottomStop to Color.Black,
-                                        1f to Color.Transparent
-                                    ),
-                                    blendMode = BlendMode.DstIn
-                                )
-                            }
-                        }
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                val h = size.height
+                if (h > 0f) {
+                    val topStopPx = when {
+                        tvMode -> 36.dp
+                        landscapeMode -> 20.dp
+                        else -> 30.dp
+                    }.toPx()
+                    val bottomFadePx = when {
+                        tvMode -> 56.dp
+                        landscapeMode -> 44.dp
+                        else -> 72.dp
+                    }.toPx()
+                    val topStop = (topStopPx / h).coerceIn(0.02f, 0.22f)
+                    val bottomStop = (1f - bottomFadePx / h).coerceIn(0.72f, 0.98f)
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            topStop to Color.Black,
+                            bottomStop to Color.Black,
+                            1f to Color.Transparent
+                        ),
+                        blendMode = BlendMode.DstIn
+                    )
                 }
             }
 
@@ -169,7 +168,7 @@ fun LyricView(
                 style == LyricViewStyle.LEFT || style == LyricViewStyle.KARAOKE -> Alignment.Start
                 else -> Alignment.CenterHorizontally
             },
-            verticalArrangement = Arrangement.spacedBy(if (tvMode) 24.dp else 24.dp),
+            verticalArrangement = Arrangement.spacedBy(if (tvMode || landscapeMode) 24.dp else 20.dp),
             contentPadding = PaddingValues(top = topPad, bottom = bottomPad)
         ) {
             itemsIndexed(lyric.lrcArray) { index, lyricText ->
@@ -214,11 +213,12 @@ private fun AppleMusicLyricItem(
     // 行内对齐：TV/横屏/左对齐/卡拉OK靠左，居中/翻译居中
     val alignStart = tvMode || landscapeMode || style == LyricViewStyle.LEFT || style == LyricViewStyle.KARAOKE
 
-    // Apple Music TV：当前行放大高亮、其他行缩小弱化；横屏沉浸模式保持恒定大字号
+    // Apple Music TV：当前行放大高亮、其他行缩小弱化；横屏沉浸模式保持恒定大字号；
+    // 手机竖屏：当前行略放大（26→28sp）并加投影，强化"正在唱"的这一行
     val targetFontSize = when {
         tvMode -> if (isActive) 30f else 20f
         landscapeMode -> 30f
-        isActive -> 26f
+        isActive -> 28f
         else -> 26f
     }
     val fontSize by animateFloatAsState(
@@ -263,7 +263,13 @@ private fun AppleMusicLyricItem(
             },
             color = color,
             lineHeight = (fontSize * if (tvMode) 1.26f else 1.3f).sp,
-            textAlign = if (alignStart) TextAlign.Start else TextAlign.Center
+            textAlign = if (alignStart) TextAlign.Start else TextAlign.Center,
+            // 当前行加投影：在模糊封面背景上拉开层级，避免亮色区域文字发虚
+            shadow = if (isActive) {
+                Shadow(color = Color.Black.copy(alpha = 0.32f), blurRadius = 14f)
+            } else {
+                null
+            }
         )
 
         // 卡拉OK逐字高亮（仅当前行且有词级数据）

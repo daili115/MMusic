@@ -1,12 +1,20 @@
 package com.alger.music.ui.screens
 
 import android.app.Activity
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +24,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -80,6 +89,7 @@ import kotlinx.coroutines.delay
  *
  * @param lyric 歌词数据
  * @param currentPosition 当前播放位置
+ * @param duration 歌曲总时长（用于底部进度条）
  * @param songTitle 歌曲标题
  * @param artistName 歌手名称
  * @param coverUrl 专辑封面地址（用于模糊背景）
@@ -91,6 +101,7 @@ import kotlinx.coroutines.delay
  * @param onPrevious 上一首点击
  * @param volume 当前音量（0.0 - 1.0）
  * @param onVolumeChange 音量变化回调
+ * @param onSeek 进度拖动回调（毫秒）
  * @param onDismiss 关闭回调
  * @param onLyricClick 歌词点击回调
  * @param onStyleChange 样式切换回调
@@ -100,6 +111,7 @@ fun LyricFullScreen(
     modifier: Modifier = Modifier,
     lyric: Lyric?,
     currentPosition: Long,
+    duration: Long = 0L,
     songTitle: String = "",
     artistName: String = "",
     artistId: String? = null,
@@ -114,6 +126,7 @@ fun LyricFullScreen(
     onPrevious: () -> Unit = {},
     volume: Float = 1f,
     onVolumeChange: (Float) -> Unit = {},
+    onSeek: (Long) -> Unit = {},
     onDismiss: () -> Unit = {},
     onLyricClick: (Int) -> Unit = {},
     onStyleChange: (LyricViewStyle) -> Unit = {}
@@ -303,6 +316,23 @@ fun LyricFullScreen(
                         )
                     )
             )
+
+            // 手机竖屏：四周轻暗角，压住模糊封面边缘的高频细节，把视线收拢到中部歌词
+            if (!BuildConfig.IS_TV) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    Color.Transparent,
+                                    Color.Black.copy(alpha = 0.30f)
+                                )
+                            )
+                        )
+                )
+            }
         }
 
         Column(
@@ -658,14 +688,35 @@ fun LyricFullScreen(
                 }
             }
 
-            // 底部控制区：无音量小白条，样式切换 + 播放控制浮于渐变之上（TV 用下方自动隐藏 overlay，横屏沉浸式仅右下悬浮胶囊）
+            // 底部控制区：进度条 + 样式切换 + 播放控制（TV 用下方自动隐藏 overlay，横屏沉浸式仅右下悬浮胶囊）
             if (!BuildConfig.IS_TV && !isLandscape) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .padding(horizontal = 20.dp, vertical = 14.dp)
+                        // 底部渐变遮罩：歌词滑到底部时柔和过渡到控制区，避免硬裁切
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    Color.Black.copy(alpha = 0.40f),
+                                    Color.Black.copy(alpha = 0.74f)
+                                )
+                            )
+                        )
+                        .padding(start = 24.dp, end = 24.dp, top = 34.dp, bottom = 10.dp)
                 ) {
+                    // 播放进度：可拖动定位，两端显示已播放/总时长（时长未知时不占位）
+                    if (duration > 0L) {
+                        AppleProgressBar(
+                            currentPosition = currentPosition,
+                            duration = duration,
+                            onProgressChange = onSeek
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+                    }
+
                     // 样式切换（玻璃质感胶囊，独立一行）
                     val hasTranslation = lyric?.lrcArray?.any {
                         !it.trText.isNullOrBlank() || !it.romanizedText.isNullOrBlank()
@@ -688,7 +739,7 @@ fun LyricFullScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
                     // 播放控制（上一首/播放暂停/下一首）
                     Row(
@@ -699,45 +750,77 @@ fun LyricFullScreen(
                         // 上一首
                         IconButton(
                             onClick = onPrevious,
-                            modifier = Modifier.size(44.dp)
+                            modifier = Modifier.size(52.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.SkipPrevious,
                                 contentDescription = "上一首",
-                                tint = Color.White,
-                                modifier = Modifier.size(30.dp)
+                                tint = Color.White.copy(alpha = 0.92f),
+                                modifier = Modifier.size(34.dp)
                             )
                         }
 
-                        // 播放/暂停（白色圆形主按钮）
+                        Spacer(modifier = Modifier.width(30.dp))
+
+                        // 播放/暂停（白色圆形主按钮：按压缩放 + 图标缩放切换）
+                        val playInteraction = remember { MutableInteractionSource() }
+                        val playPressed by playInteraction.collectIsPressedAsState()
+                        val playScale by animateFloatAsState(
+                            targetValue = if (playPressed) 0.90f else 1f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMedium
+                            ),
+                            label = "lyricPlayScale"
+                        )
                         Surface(
                             shape = CircleShape,
-                            color = Color.White.copy(alpha = 0.92f),
-                            modifier = Modifier.size(52.dp)
+                            color = Color.White.copy(alpha = 0.94f),
+                            shadowElevation = 12.dp,
+                            modifier = Modifier.size(64.dp)
                         ) {
-                            IconButton(onClick = onPlayPause) {
-                                Icon(
-                                    imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                    contentDescription = if (isPlaying) "暂停" else "播放",
-                                    tint = Color.Black,
-                                    modifier = Modifier.size(28.dp)
-                                )
+                            IconButton(
+                                onClick = onPlayPause,
+                                interactionSource = playInteraction,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .scale(playScale)
+                            ) {
+                                AnimatedContent(
+                                    targetState = isPlaying,
+                                    transitionSpec = {
+                                        (scaleIn(initialScale = 0.6f, animationSpec = tween(180)) + fadeIn(tween(140))) togetherWith
+                                                (scaleOut(targetScale = 0.6f, animationSpec = tween(140)) + fadeOut(tween(100)))
+                                    },
+                                    label = "lyricPlayIcon"
+                                ) { playing ->
+                                    Icon(
+                                        imageVector = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                        contentDescription = if (playing) "暂停" else "播放",
+                                        tint = Color.Black,
+                                        modifier = Modifier.size(30.dp)
+                                    )
+                                }
                             }
                         }
+
+                        Spacer(modifier = Modifier.width(30.dp))
 
                         // 下一首
                         IconButton(
                             onClick = onNext,
-                            modifier = Modifier.size(44.dp)
+                            modifier = Modifier.size(52.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.SkipNext,
                                 contentDescription = "下一首",
-                                tint = Color.White,
-                                modifier = Modifier.size(30.dp)
+                                tint = Color.White.copy(alpha = 0.92f),
+                                modifier = Modifier.size(34.dp)
                             )
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(6.dp))
                 }
             }
         }
@@ -894,6 +977,7 @@ private fun TvLyricActionButton(
 
 /**
  * 玻璃质感样式切换胶囊按钮
+ * 选中态白色高亮 + 内容反色，切换时颜色与缩放平滑过渡（TV 聚焦额外加主题色描边）
  */
 @Composable
 private fun GlassStyleChip(
@@ -903,23 +987,39 @@ private fun GlassStyleChip(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) Color.White.copy(alpha = 0.94f) else Color.White.copy(alpha = 0.14f),
+        animationSpec = tween(220),
+        label = "chipContainer"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) Color.Black else Color.White.copy(alpha = 0.86f),
+        animationSpec = tween(220),
+        label = "chipContent"
+    )
+    val chipScale by animateFloatAsState(
+        targetValue = if (selected || (BuildConfig.IS_TV && focused)) 1.05f else 1f,
+        animationSpec = ExpressiveSprings.bouncy(),
+        label = "chipScale"
+    )
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
         shape = RoundedCornerShape(50),
-        color = if (selected) Color.White.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.16f),
-        border = if (BuildConfig.IS_TV && focused) {
-            BorderStroke(2.5.dp, MaterialTheme.colorScheme.primary)
-        } else {
-            null
+        color = containerColor,
+        border = when {
+            BuildConfig.IS_TV && focused -> BorderStroke(2.5.dp, MaterialTheme.colorScheme.primary)
+            selected -> null
+            else -> BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
         },
-        modifier = Modifier.scale(if (BuildConfig.IS_TV && focused) 1.06f else 1f)
+        modifier = Modifier.scale(chipScale)
     ) {
         Text(
             text = label,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = if (selected) Color.Black else Color.White
+            modifier = Modifier.padding(horizontal = 15.dp, vertical = 9.dp),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = contentColor
         )
     }
 }

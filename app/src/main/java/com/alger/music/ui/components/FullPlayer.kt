@@ -525,11 +525,11 @@ fun FullPlayer(
 }
 
 /**
- * Apple Music 风格白色细进度条
+ * Apple Music 风格白色细进度条（播放页与全屏歌词页共用）
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppleProgressBar(
+internal fun AppleProgressBar(
     currentPosition: Long,
     duration: Long,
     modifier: Modifier = Modifier,
@@ -554,7 +554,8 @@ private fun AppleProgressBar(
             },
             onValueChangeFinished = {
                 isDragging = false
-                onProgressChange(dragPosition)
+                // 时长未就绪时不提交 seek，避免跳动到 0
+                if (duration > 0) onProgressChange(dragPosition)
             },
             modifier = Modifier
                 .fillMaxWidth()

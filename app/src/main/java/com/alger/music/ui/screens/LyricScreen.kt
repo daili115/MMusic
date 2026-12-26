@@ -39,6 +39,7 @@ fun LyricScreen(
     LyricFullScreen(
         lyric = lyric,
         currentPosition = playerState.currentPosition,
+        duration = playerState.duration,
         songTitle = currentSong?.title ?: "",
         artistName = currentSong?.artist ?: "",
         artistId = currentSong?.artistId,
@@ -67,6 +68,7 @@ fun LyricScreen(
         onPrevious = { playerViewModel.playPrevious() },
         volume = playerState.volume,
         onVolumeChange = { playerViewModel.setVolume(it) },
+        onSeek = { playerViewModel.seekTo(it) },
         onDismiss = onNavigateBack,
         onLyricClick = { index ->
             // 点击歌词行跳转到对应进度
