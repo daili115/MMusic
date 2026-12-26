@@ -13,6 +13,16 @@
 - ⏻ 后台播放（前台服务）、系统媒体通知栏控制、蓝牙控制
 - 🌗 主题模式（跟随系统/浅色/深色）、英文衬线字体选项
 
+## 截图
+
+| 首页 | 播放页 |
+|:---:|:---:|
+| ![首页](screenshots/home.png) | ![播放页](screenshots/player.png) |
+
+| 竖屏歌词页 | 横屏沉浸播放页 |
+|:---:|:---:|
+| ![竖屏歌词页](screenshots/lyric.png) | ![横屏沉浸播放页](screenshots/landscape.png) |
+
 ## 下载
 
 前往 [Releases](https://github.com/daili115/MMusic/releases) 下载最新 APK，直接安装即可（需允许安装未知来源应用）。
