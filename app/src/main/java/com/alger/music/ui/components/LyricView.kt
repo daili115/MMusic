@@ -62,7 +62,7 @@ enum class LyricViewStyle {
  * @param dimColor 已播放行文字颜色
  * @param onLyricClick 歌词点击回调（携带行索引）
  * @param tvMode 电视模式：强制左对齐、当前行放大/其他行缩小（Apple Music TV 风格）、翻译常显
- * @param landscapeMode 横屏沉浸模式：强制左对齐、大字号深色文字、紧凑留白、翻译常显
+ * @param landscapeMode 横屏沉浸模式：强制左对齐、大字号深色文字、紧凑留白、翻译仅当前行显示
  */
 @Composable
 fun LyricView(
@@ -117,7 +117,8 @@ fun LyricView(
     ) {
         val topPad = when {
             tvMode -> 48.dp
-            landscapeMode -> maxHeight * 0.06f
+            // 横屏：当前行落在歌词区约 1/5 处，上方留出上一行淡出，贴合参考图构图
+            landscapeMode -> maxHeight * 0.20f
             else -> maxHeight * 0.38f
         }
         val bottomPadFraction = when {
@@ -297,9 +298,14 @@ private fun AppleMusicLyricItem(
             )
         }
 
-        // 翻译歌词（TV/横屏沉浸模式常显：有翻译即展示）
+        // 翻译歌词：TV 全部行常显（远距离阅读）；横屏沉浸模式只在当前行下方显示，避免歌词区过于拥挤
         val trText = lyricText.trText
-        val showTranslation = (style == LyricViewStyle.TRANSLATION || tvMode || landscapeMode) && !trText.isNullOrBlank()
+        val showTranslation = !trText.isNullOrBlank() && when {
+            tvMode -> true
+            landscapeMode -> isActive
+            style == LyricViewStyle.TRANSLATION -> true
+            else -> false
+        }
         if (showTranslation) {
             Spacer(modifier = Modifier.height(if (tvMode) 5.dp else 4.dp))
             Text(

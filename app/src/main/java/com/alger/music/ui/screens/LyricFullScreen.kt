@@ -30,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MusicNote
@@ -261,18 +262,34 @@ fun LyricFullScreen(
                     )
                 }
             }
+            // 白色雾化：保留封面淡彩（左紫右白），同时保证深色歌词的对比度
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = 0.66f),
-                                Color.White.copy(alpha = 0.78f),
-                                Color.White.copy(alpha = 0.84f)
+                                Color.White.copy(alpha = 0.52f),
+                                Color.White.copy(alpha = 0.64f),
+                                Color.White.copy(alpha = 0.74f)
                             ),
                             startY = 0f,
                             endY = Float.POSITIVE_INFINITY
+                        )
+                    )
+            )
+            // 右侧歌词区再提亮一层：参考图里歌词区几乎纯白，文字更"浮"出背景
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.Transparent,
+                                Color.White.copy(alpha = 0.30f),
+                                Color.White.copy(alpha = 0.46f)
+                            )
                         )
                     )
             )
@@ -504,8 +521,8 @@ fun LyricFullScreen(
                     }
                 }
             } else if (isLandscape) {
-                // 手机横屏沉浸式播放页（Apple Music 横屏风格）：
-                // 左侧圆形黑胶封面探出屏幕左缘，右侧歌名/歌手 + 大字号歌词，右下悬浮播放/暂停胶囊
+                // 手机横屏沉浸式播放页（参考图 / Apple Music 横屏风格）：
+                // 左侧大圆形黑胶封面（左缘探出屏幕），右侧歌名/歌手 + 大字号歌词，右下白色圆形播放/暂停按钮，左上返回
                 val coverSize = screenHeight * 0.94f
 
                 Box(
@@ -513,15 +530,15 @@ fun LyricFullScreen(
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
-                    // 黑胶封面：圆形 + 投影，圆心位于屏幕宽度约 12% 处，左侧自然探出屏幕外
+                    // 黑胶封面：圆形 + 轻投影（无描边），圆心位于屏幕宽度约 21% 处，左缘刚好探出屏幕
                     Box(
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .size(coverSize)
                             .graphicsLayer {
-                                translationX = screenWidth.toPx() * 0.12f - coverSize.toPx() / 2f
+                                translationX = screenWidth.toPx() * 0.21f - coverSize.toPx() / 2f
                             }
-                            .shadow(elevation = 28.dp, shape = CircleShape, clip = true)
+                            .shadow(elevation = 16.dp, shape = CircleShape, clip = true)
                     ) {
                         if (!coverUrl.isNullOrBlank()) {
                             AsyncImage(
@@ -555,19 +572,20 @@ fun LyricFullScreen(
                         )
                     }
 
-                    // 右侧信息 + 歌词
+                    // 右侧信息 + 歌词：起点跟随圆形封面右缘（不同宽高比下都不会与封面重叠）
+                    val lyricsStart = screenWidth * 0.21f + coverSize / 2 + 24.dp
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .statusBarsPadding()
-                            .padding(start = screenWidth * 0.46f, end = 24.dp)
+                            .padding(start = lyricsStart, end = 24.dp)
                     ) {
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // 标题行：歌名粗体深色 + 歌手灰色（单行，与 Apple Music 横屏一致；预留右上角按钮空间）
+                        // 标题行：歌名粗体深色 + 歌手灰色（单行，与 Apple Music 横屏一致；右侧仅留收藏按钮空间）
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(end = 108.dp)
+                            modifier = Modifier.padding(end = 56.dp)
                         ) {
                             Text(
                                 text = songTitle,
@@ -615,52 +633,67 @@ fun LyricFullScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                     }
 
-                    // 顶部右上角：关闭 + 收藏（低存在感深色图标）
-                    Row(
+                    // 左上角返回（无底、无描边，低存在感深色图标）
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .statusBarsPadding()
+                            .padding(start = 6.dp)
+                            .size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "返回",
+                            tint = ImmersiveTitleDark.copy(alpha = 0.62f),
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+
+                    // 右上角收藏（保留功能入口，低存在感）
+                    IconButton(
+                        onClick = onFavoriteClick,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .statusBarsPadding()
                             .padding(end = 12.dp)
+                            .size(48.dp)
                     ) {
-                        IconButton(
-                            onClick = onFavoriteClick,
-                            modifier = Modifier.size(44.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                contentDescription = if (isFavorite) "取消收藏" else "收藏",
-                                tint = if (isFavorite) FavoriteRed else ImmersiveTitleDark.copy(alpha = 0.55f),
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-
-                        IconButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.size(44.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.KeyboardArrowDown,
-                                contentDescription = "关闭",
-                                tint = ImmersiveTitleDark.copy(alpha = 0.75f),
-                                modifier = Modifier.size(30.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            contentDescription = if (isFavorite) "取消收藏" else "收藏",
+                            tint = if (isFavorite) FavoriteRed else ImmersiveTitleDark.copy(alpha = 0.5f),
+                            modifier = Modifier.size(22.dp)
+                        )
                     }
 
-                    // 右下角悬浮播放/暂停胶囊
+                    // 右下角白色圆形播放/暂停按钮（无描边，轻投影）
+                    val playInteraction = remember { MutableInteractionSource() }
+                    val playPressed by playInteraction.collectIsPressedAsState()
+                    val playScale by animateFloatAsState(
+                        targetValue = if (playPressed) 0.90f else 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        ),
+                        label = "landscapePlayScale"
+                    )
                     Surface(
-                        onClick = onPlayPause,
-                        shape = RoundedCornerShape(50),
-                        color = Color.White.copy(alpha = 0.92f),
-                        shadowElevation = 10.dp,
+                        shape = CircleShape,
+                        color = Color.White.copy(alpha = 0.96f),
+                        shadowElevation = 8.dp,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .navigationBarsPadding()
-                            .padding(end = 28.dp, bottom = 18.dp)
+                            .padding(end = 32.dp, bottom = 22.dp)
+                            .size(64.dp)
                     ) {
-                        Box(
-                            modifier = Modifier.padding(horizontal = 32.dp, vertical = 18.dp),
-                            contentAlignment = Alignment.Center
+                        IconButton(
+                            onClick = onPlayPause,
+                            interactionSource = playInteraction,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .scale(playScale)
                         ) {
                             Icon(
                                 imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
@@ -1007,10 +1040,11 @@ private fun GlassStyleChip(
         interactionSource = interactionSource,
         shape = RoundedCornerShape(50),
         color = containerColor,
-        border = when {
-            BuildConfig.IS_TV && focused -> BorderStroke(2.5.dp, MaterialTheme.colorScheme.primary)
-            selected -> null
-            else -> BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
+        border = if (BuildConfig.IS_TV && focused) {
+            // 遥控器聚焦时才需要高对比描边；手机端保持无描边的纯净胶囊
+            BorderStroke(2.5.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
         },
         modifier = Modifier.scale(chipScale)
     ) {

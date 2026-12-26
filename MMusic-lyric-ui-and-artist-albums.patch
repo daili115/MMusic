@@ -1,0 +1,814 @@
+diff --git a/app/src/main/java/com/alger/music/ui/components/FullPlayer.kt b/app/src/main/java/com/alger/music/ui/components/FullPlayer.kt
+index 2362a76..24551e3 100644
+--- a/app/src/main/java/com/alger/music/ui/components/FullPlayer.kt
++++ b/app/src/main/java/com/alger/music/ui/components/FullPlayer.kt
+@@ -525,11 +525,11 @@ fun FullPlayer(
+ }
+ 
+ /**
+- * Apple Music 风格白色细进度条
++ * Apple Music 风格白色细进度条（播放页与全屏歌词页共用）
+  */
+ @OptIn(ExperimentalMaterial3Api::class)
+ @Composable
+-private fun AppleProgressBar(
++internal fun AppleProgressBar(
+     currentPosition: Long,
+     duration: Long,
+     modifier: Modifier = Modifier,
+@@ -554,7 +554,8 @@ private fun AppleProgressBar(
+             },
+             onValueChangeFinished = {
+                 isDragging = false
+-                onProgressChange(dragPosition)
++                // 时长未就绪时不提交 seek，避免跳动到 0
++                if (duration > 0) onProgressChange(dragPosition)
+             },
+             modifier = Modifier
+                 .fillMaxWidth()
+diff --git a/app/src/main/java/com/alger/music/ui/components/LyricView.kt b/app/src/main/java/com/alger/music/ui/components/LyricView.kt
+index 27dda8d..45e6803 100644
+--- a/app/src/main/java/com/alger/music/ui/components/LyricView.kt
++++ b/app/src/main/java/com/alger/music/ui/components/LyricView.kt
+@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.BlendMode
+ import androidx.compose.ui.graphics.Brush
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.CompositingStrategy
++import androidx.compose.ui.graphics.Shadow
+ import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.graphics.lerp as colorLerp
+ import androidx.compose.ui.text.AnnotatedString
+@@ -61,7 +62,7 @@ enum class LyricViewStyle {
+  * @param dimColor 已播放行文字颜色
+  * @param onLyricClick 歌词点击回调（携带行索引）
+  * @param tvMode 电视模式：强制左对齐、当前行放大/其他行缩小（Apple Music TV 风格）、翻译常显
+- * @param landscapeMode 横屏沉浸模式：强制左对齐、大字号深色文字、紧凑留白、翻译常显
++ * @param landscapeMode 横屏沉浸模式：强制左对齐、大字号深色文字、紧凑留白、翻译仅当前行显示
+  */
+ @Composable
+ fun LyricView(
+@@ -116,7 +117,8 @@ fun LyricView(
+     ) {
+         val topPad = when {
+             tvMode -> 48.dp
+-            landscapeMode -> maxHeight * 0.06f
++            // 横屏：当前行落在歌词区约 1/5 处，上方留出上一行淡出，贴合参考图构图
++            landscapeMode -> maxHeight * 0.20f
+             else -> maxHeight * 0.38f
+         }
+         val bottomPadFraction = when {
+@@ -126,38 +128,36 @@ fun LyricView(
+         }
+         val bottomPad = maxHeight * bottomPadFraction
+ 
+-        // 上下边缘羽化：TV 与横屏沉浸模式共用（横屏顶部紧邻歌名，顶部羽化更短）
+-        val useEdgeFade = tvMode || landscapeMode
+-
++        // 上下边缘羽化：TV / 横屏沉浸 / 手机竖屏统一开启，让歌词在容器上下边界柔和淡出而不是硬裁切
+         val listModifier = Modifier
+             .fillMaxSize()
+             .padding(horizontal = if (tvMode || landscapeMode) 0.dp else 28.dp)
+-            .let { base ->
+-                if (!useEdgeFade) {
+-                    base
+-                } else {
+-                    // TV 版上下边缘柔化遮罩：让已唱歌词在顶部柔和淡出，避免与歌名/歌手产生视觉碰撞
+-                    base
+-                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+-                        .drawWithContent {
+-                            drawContent()
+-                            val h = size.height
+-                            if (h > 0f) {
+-                                val topStopPx = (if (tvMode) 36.dp else 20.dp).toPx()
+-                                val bottomFadePx = (if (tvMode) 56.dp else 44.dp).toPx()
+-                                val topStop = (topStopPx / h).coerceIn(0.02f, 0.22f)
+-                                val bottomStop = (1f - bottomFadePx / h).coerceIn(0.75f, 0.98f)
+-                                drawRect(
+-                                    brush = Brush.verticalGradient(
+-                                        0f to Color.Transparent,
+-                                        topStop to Color.Black,
+-                                        bottomStop to Color.Black,
+-                                        1f to Color.Transparent
+-                                    ),
+-                                    blendMode = BlendMode.DstIn
+-                                )
+-                            }
+-                        }
++            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
++            .drawWithContent {
++                drawContent()
++                val h = size.height
++                if (h > 0f) {
++                    val topStopPx = when {
++                        tvMode -> 36.dp
++                        landscapeMode -> 20.dp
++                        else -> 30.dp
++                    }.toPx()
++                    val bottomFadePx = when {
++                        tvMode -> 56.dp
++                        landscapeMode -> 44.dp
++                        else -> 72.dp
++                    }.toPx()
++                    val topStop = (topStopPx / h).coerceIn(0.02f, 0.22f)
++                    val bottomStop = (1f - bottomFadePx / h).coerceIn(0.72f, 0.98f)
++                    drawRect(
++                        brush = Brush.verticalGradient(
++                            0f to Color.Transparent,
++                            topStop to Color.Black,
++                            bottomStop to Color.Black,
++                            1f to Color.Transparent
++                        ),
++                        blendMode = BlendMode.DstIn
++                    )
+                 }
+             }
+ 
+@@ -169,7 +169,7 @@ fun LyricView(
+                 style == LyricViewStyle.LEFT || style == LyricViewStyle.KARAOKE -> Alignment.Start
+                 else -> Alignment.CenterHorizontally
+             },
+-            verticalArrangement = Arrangement.spacedBy(if (tvMode) 24.dp else 24.dp),
++            verticalArrangement = Arrangement.spacedBy(if (tvMode || landscapeMode) 24.dp else 20.dp),
+             contentPadding = PaddingValues(top = topPad, bottom = bottomPad)
+         ) {
+             itemsIndexed(lyric.lrcArray) { index, lyricText ->
+@@ -214,11 +214,12 @@ private fun AppleMusicLyricItem(
+     // 行内对齐：TV/横屏/左对齐/卡拉OK靠左，居中/翻译居中
+     val alignStart = tvMode || landscapeMode || style == LyricViewStyle.LEFT || style == LyricViewStyle.KARAOKE
+ 
+-    // Apple Music TV：当前行放大高亮、其他行缩小弱化；横屏沉浸模式保持恒定大字号
++    // Apple Music TV：当前行放大高亮、其他行缩小弱化；横屏沉浸模式保持恒定大字号；
++    // 手机竖屏：当前行略放大（26→28sp）并加投影，强化"正在唱"的这一行
+     val targetFontSize = when {
+         tvMode -> if (isActive) 30f else 20f
+         landscapeMode -> 30f
+-        isActive -> 26f
++        isActive -> 28f
+         else -> 26f
+     }
+     val fontSize by animateFloatAsState(
+@@ -263,7 +264,13 @@ private fun AppleMusicLyricItem(
+             },
+             color = color,
+             lineHeight = (fontSize * if (tvMode) 1.26f else 1.3f).sp,
+-            textAlign = if (alignStart) TextAlign.Start else TextAlign.Center
++            textAlign = if (alignStart) TextAlign.Start else TextAlign.Center,
++            // 当前行加投影：在模糊封面背景上拉开层级，避免亮色区域文字发虚
++            shadow = if (isActive) {
++                Shadow(color = Color.Black.copy(alpha = 0.32f), blurRadius = 14f)
++            } else {
++                null
++            }
+         )
+ 
+         // 卡拉OK逐字高亮（仅当前行且有词级数据）
+@@ -291,9 +298,14 @@ private fun AppleMusicLyricItem(
+             )
+         }
+ 
+-        // 翻译歌词（TV/横屏沉浸模式常显：有翻译即展示）
++        // 翻译歌词：TV 全部行常显（远距离阅读）；横屏沉浸模式只在当前行下方显示，避免歌词区过于拥挤
+         val trText = lyricText.trText
+-        val showTranslation = (style == LyricViewStyle.TRANSLATION || tvMode || landscapeMode) && !trText.isNullOrBlank()
++        val showTranslation = !trText.isNullOrBlank() && when {
++            tvMode -> true
++            landscapeMode -> isActive
++            style == LyricViewStyle.TRANSLATION -> true
++            else -> false
++        }
+         if (showTranslation) {
+             Spacer(modifier = Modifier.height(if (tvMode) 5.dp else 4.dp))
+             Text(
+diff --git a/app/src/main/java/com/alger/music/ui/screens/ArtistDetailScreen.kt b/app/src/main/java/com/alger/music/ui/screens/ArtistDetailScreen.kt
+index a186559..cc94c43 100644
+--- a/app/src/main/java/com/alger/music/ui/screens/ArtistDetailScreen.kt
++++ b/app/src/main/java/com/alger/music/ui/screens/ArtistDetailScreen.kt
+@@ -56,6 +56,9 @@ fun ArtistDetailScreen(
+         return
+     }
+ 
++    // 「专辑」区块展开态：点击「更多」在页内展开为三列网格，再次点击「收起」还原横滑列表
++    var albumsExpanded by remember { mutableStateOf(false) }
++
+     LazyColumn(
+         modifier = modifier.fillMaxSize()
+     ) {
+@@ -94,23 +97,54 @@ fun ArtistDetailScreen(
+                 SectionHeader(
+                     title = "专辑",
+                     modifier = Modifier.padding(horizontal = 16.dp),
+-                    onMoreClick = {}
++                    moreText = if (albumsExpanded) "收起" else "更多",
++                    moreExpanded = albumsExpanded,
++                    onMoreClick = { albumsExpanded = !albumsExpanded }
+                 )
+ 
+                 Spacer(modifier = Modifier.height(12.dp))
+ 
+-                LazyRow(
+-                    contentPadding = PaddingValues(horizontal = 16.dp),
+-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+-                ) {
+-                    items(
+-                        items = albums,
+-                        key = { album -> album.id }
+-                    ) { album ->
+-                        AlbumItem(
+-                            album = album,
+-                            onClick = { onAlbumClick(album) }
+-                        )
++                if (albumsExpanded) {
++                    // 展开态：三列网格一次纵览全部专辑（避免横向长列表反复滑动）
++                    Column(
++                        modifier = Modifier
++                            .fillMaxWidth()
++                            .padding(horizontal = 16.dp),
++                        verticalArrangement = Arrangement.spacedBy(16.dp)
++                    ) {
++                        albums.chunked(3).forEach { rowAlbums ->
++                            Row(
++                                modifier = Modifier.fillMaxWidth(),
++                                horizontalArrangement = Arrangement.spacedBy(12.dp)
++                            ) {
++                                rowAlbums.forEach { album ->
++                                    AlbumItem(
++                                        album = album,
++                                        modifier = Modifier.weight(1f),
++                                        onClick = { onAlbumClick(album) }
++                                    )
++                                }
++                                // 末行不足三列时用等宽占位补齐，保证封面尺寸与上一行一致
++                                repeat(3 - rowAlbums.size) {
++                                    Spacer(modifier = Modifier.weight(1f))
++                                }
++                            }
++                        }
++                    }
++                } else {
++                    LazyRow(
++                        contentPadding = PaddingValues(horizontal = 16.dp),
++                        horizontalArrangement = Arrangement.spacedBy(12.dp)
++                    ) {
++                        items(
++                            items = albums,
++                            key = { album -> album.id }
++                        ) { album ->
++                            AlbumItem(
++                                album = album,
++                                onClick = { onAlbumClick(album) }
++                            )
++                        }
+                     }
+                 }
+             }
+diff --git a/app/src/main/java/com/alger/music/ui/screens/HomeScreen.kt b/app/src/main/java/com/alger/music/ui/screens/HomeScreen.kt
+index 4f75d92..c931038 100644
+--- a/app/src/main/java/com/alger/music/ui/screens/HomeScreen.kt
++++ b/app/src/main/java/com/alger/music/ui/screens/HomeScreen.kt
+@@ -12,6 +12,7 @@ import androidx.compose.material3.*
+ import androidx.compose.runtime.*
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.rotate
+ import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.text.style.TextOverflow
+ import androidx.compose.ui.unit.dp
+@@ -211,6 +212,8 @@ fun SectionHeader(
+     title: String,
+     modifier: Modifier = Modifier,
+     showMore: Boolean = true,
++    moreText: String = "更多",
++    moreExpanded: Boolean = false,
+     onMoreClick: () -> Unit = {}
+ ) {
+     Row(
+@@ -230,15 +233,18 @@ fun SectionHeader(
+         if (showMore) {
+             TextButton(onClick = onMoreClick) {
+                 Text(
+-                    text = "更多",
++                    text = moreText,
+                     style = MaterialTheme.typography.labelMedium,
+                     color = MaterialTheme.colorScheme.primary
+                 )
+                 Icon(
+                     imageVector = Icons.Filled.KeyboardArrowRight,
+-                    contentDescription = "更多",
++                    contentDescription = moreText,
+                     tint = MaterialTheme.colorScheme.primary,
+-                    modifier = Modifier.size(16.dp)
++                    modifier = Modifier
++                        .size(16.dp)
++                        // 展开态箭头指向上方（收起），折叠态指向右侧（更多）
++                        .rotate(if (moreExpanded) -90f else 0f)
+                 )
+             }
+         }
+diff --git a/app/src/main/java/com/alger/music/ui/screens/LyricFullScreen.kt b/app/src/main/java/com/alger/music/ui/screens/LyricFullScreen.kt
+index 8993484..47781e6 100644
+--- a/app/src/main/java/com/alger/music/ui/screens/LyricFullScreen.kt
++++ b/app/src/main/java/com/alger/music/ui/screens/LyricFullScreen.kt
+@@ -1,12 +1,20 @@
+ package com.alger.music.ui.screens
+ 
+ import android.app.Activity
++import androidx.compose.animation.AnimatedContent
+ import androidx.compose.animation.AnimatedVisibility
++import androidx.compose.animation.animateColorAsState
++import androidx.compose.animation.core.Spring
++import androidx.compose.animation.core.animateFloatAsState
++import androidx.compose.animation.core.spring
+ import androidx.compose.animation.core.tween
+ import androidx.compose.animation.fadeIn
+ import androidx.compose.animation.fadeOut
++import androidx.compose.animation.scaleIn
++import androidx.compose.animation.scaleOut
+ import androidx.compose.animation.slideInVertically
+ import androidx.compose.animation.slideOutVertically
++import androidx.compose.animation.togetherWith
+ import androidx.compose.foundation.BorderStroke
+ import androidx.compose.foundation.background
+ import androidx.compose.foundation.border
+@@ -16,11 +24,13 @@ import androidx.compose.foundation.gestures.detectTapGestures
+ import androidx.compose.foundation.horizontalScroll
+ import androidx.compose.foundation.interaction.MutableInteractionSource
+ import androidx.compose.foundation.interaction.collectIsFocusedAsState
++import androidx.compose.foundation.interaction.collectIsPressedAsState
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material.icons.Icons
++import androidx.compose.material.icons.automirrored.filled.ArrowBack
+ import androidx.compose.material.icons.filled.Favorite
+ import androidx.compose.material.icons.filled.KeyboardArrowDown
+ import androidx.compose.material.icons.filled.MusicNote
+@@ -80,6 +90,7 @@ import kotlinx.coroutines.delay
+  *
+  * @param lyric 歌词数据
+  * @param currentPosition 当前播放位置
++ * @param duration 歌曲总时长（用于底部进度条）
+  * @param songTitle 歌曲标题
+  * @param artistName 歌手名称
+  * @param coverUrl 专辑封面地址（用于模糊背景）
+@@ -91,6 +102,7 @@ import kotlinx.coroutines.delay
+  * @param onPrevious 上一首点击
+  * @param volume 当前音量（0.0 - 1.0）
+  * @param onVolumeChange 音量变化回调
++ * @param onSeek 进度拖动回调（毫秒）
+  * @param onDismiss 关闭回调
+  * @param onLyricClick 歌词点击回调
+  * @param onStyleChange 样式切换回调
+@@ -100,6 +112,7 @@ fun LyricFullScreen(
+     modifier: Modifier = Modifier,
+     lyric: Lyric?,
+     currentPosition: Long,
++    duration: Long = 0L,
+     songTitle: String = "",
+     artistName: String = "",
+     artistId: String? = null,
+@@ -114,6 +127,7 @@ fun LyricFullScreen(
+     onPrevious: () -> Unit = {},
+     volume: Float = 1f,
+     onVolumeChange: (Float) -> Unit = {},
++    onSeek: (Long) -> Unit = {},
+     onDismiss: () -> Unit = {},
+     onLyricClick: (Int) -> Unit = {},
+     onStyleChange: (LyricViewStyle) -> Unit = {}
+@@ -248,21 +262,37 @@ fun LyricFullScreen(
+                     )
+                 }
+             }
++            // 白色雾化：保留封面淡彩（左紫右白），同时保证深色歌词的对比度
+             Box(
+                 modifier = Modifier
+                     .matchParentSize()
+                     .background(
+                         Brush.verticalGradient(
+                             colors = listOf(
+-                                Color.White.copy(alpha = 0.66f),
+-                                Color.White.copy(alpha = 0.78f),
+-                                Color.White.copy(alpha = 0.84f)
++                                Color.White.copy(alpha = 0.52f),
++                                Color.White.copy(alpha = 0.64f),
++                                Color.White.copy(alpha = 0.74f)
+                             ),
+                             startY = 0f,
+                             endY = Float.POSITIVE_INFINITY
+                         )
+                     )
+             )
++            // 右侧歌词区再提亮一层：参考图里歌词区几乎纯白，文字更"浮"出背景
++            Box(
++                modifier = Modifier
++                    .matchParentSize()
++                    .background(
++                        Brush.horizontalGradient(
++                            colors = listOf(
++                                Color.Transparent,
++                                Color.Transparent,
++                                Color.White.copy(alpha = 0.30f),
++                                Color.White.copy(alpha = 0.46f)
++                            )
++                        )
++                    )
++            )
+         } else {
+             // 模糊专辑封面背景（Apple Music 液态玻璃质感）
+             if (!coverUrl.isNullOrBlank()) {
+@@ -303,6 +333,23 @@ fun LyricFullScreen(
+                         )
+                     )
+             )
++
++            // 手机竖屏：四周轻暗角，压住模糊封面边缘的高频细节，把视线收拢到中部歌词
++            if (!BuildConfig.IS_TV) {
++                Box(
++                    modifier = Modifier
++                        .matchParentSize()
++                        .background(
++                            Brush.radialGradient(
++                                colors = listOf(
++                                    Color.Transparent,
++                                    Color.Transparent,
++                                    Color.Black.copy(alpha = 0.30f)
++                                )
++                            )
++                        )
++                )
++            }
+         }
+ 
+         Column(
+@@ -474,8 +521,8 @@ fun LyricFullScreen(
+                     }
+                 }
+             } else if (isLandscape) {
+-                // 手机横屏沉浸式播放页（Apple Music 横屏风格）：
+-                // 左侧圆形黑胶封面探出屏幕左缘，右侧歌名/歌手 + 大字号歌词，右下悬浮播放/暂停胶囊
++                // 手机横屏沉浸式播放页（参考图 / Apple Music 横屏风格）：
++                // 左侧大圆形黑胶封面（左缘探出屏幕），右侧歌名/歌手 + 大字号歌词，右下白色圆形播放/暂停按钮，左上返回
+                 val coverSize = screenHeight * 0.94f
+ 
+                 Box(
+@@ -483,15 +530,15 @@ fun LyricFullScreen(
+                         .fillMaxWidth()
+                         .weight(1f)
+                 ) {
+-                    // 黑胶封面：圆形 + 投影，圆心位于屏幕宽度约 12% 处，左侧自然探出屏幕外
++                    // 黑胶封面：圆形 + 轻投影（无描边），圆心位于屏幕宽度约 21% 处，左缘刚好探出屏幕
+                     Box(
+                         modifier = Modifier
+                             .align(Alignment.CenterStart)
+                             .size(coverSize)
+                             .graphicsLayer {
+-                                translationX = screenWidth.toPx() * 0.12f - coverSize.toPx() / 2f
++                                translationX = screenWidth.toPx() * 0.21f - coverSize.toPx() / 2f
+                             }
+-                            .shadow(elevation = 28.dp, shape = CircleShape, clip = true)
++                            .shadow(elevation = 16.dp, shape = CircleShape, clip = true)
+                     ) {
+                         if (!coverUrl.isNullOrBlank()) {
+                             AsyncImage(
+@@ -525,19 +572,20 @@ fun LyricFullScreen(
+                         )
+                     }
+ 
+-                    // 右侧信息 + 歌词
++                    // 右侧信息 + 歌词：起点跟随圆形封面右缘（不同宽高比下都不会与封面重叠）
++                    val lyricsStart = screenWidth * 0.21f + coverSize / 2 + 24.dp
+                     Column(
+                         modifier = Modifier
+                             .fillMaxSize()
+                             .statusBarsPadding()
+-                            .padding(start = screenWidth * 0.46f, end = 24.dp)
++                            .padding(start = lyricsStart, end = 24.dp)
+                     ) {
+                         Spacer(modifier = Modifier.height(10.dp))
+ 
+-                        // 标题行：歌名粗体深色 + 歌手灰色（单行，与 Apple Music 横屏一致；预留右上角按钮空间）
++                        // 标题行：歌名粗体深色 + 歌手灰色（单行，与 Apple Music 横屏一致；右侧仅留收藏按钮空间）
+                         Row(
+                             verticalAlignment = Alignment.CenterVertically,
+-                            modifier = Modifier.padding(end = 108.dp)
++                            modifier = Modifier.padding(end = 56.dp)
+                         ) {
+                             Text(
+                                 text = songTitle,
+@@ -585,52 +633,67 @@ fun LyricFullScreen(
+                         Spacer(modifier = Modifier.height(12.dp))
+                     }
+ 
+-                    // 顶部右上角：关闭 + 收藏（低存在感深色图标）
+-                    Row(
++                    // 左上角返回（无底、无描边，低存在感深色图标）
++                    IconButton(
++                        onClick = onDismiss,
++                        modifier = Modifier
++                            .align(Alignment.TopStart)
++                            .statusBarsPadding()
++                            .padding(start = 6.dp)
++                            .size(48.dp)
++                    ) {
++                        Icon(
++                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
++                            contentDescription = "返回",
++                            tint = ImmersiveTitleDark.copy(alpha = 0.62f),
++                            modifier = Modifier.size(26.dp)
++                        )
++                    }
++
++                    // 右上角收藏（保留功能入口，低存在感）
++                    IconButton(
++                        onClick = onFavoriteClick,
+                         modifier = Modifier
+                             .align(Alignment.TopEnd)
+                             .statusBarsPadding()
+                             .padding(end = 12.dp)
++                            .size(48.dp)
+                     ) {
+-                        IconButton(
+-                            onClick = onFavoriteClick,
+-                            modifier = Modifier.size(44.dp)
+-                        ) {
+-                            Icon(
+-                                imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+-                                contentDescription = if (isFavorite) "取消收藏" else "收藏",
+-                                tint = if (isFavorite) FavoriteRed else ImmersiveTitleDark.copy(alpha = 0.55f),
+-                                modifier = Modifier.size(22.dp)
+-                            )
+-                        }
+-
+-                        IconButton(
+-                            onClick = onDismiss,
+-                            modifier = Modifier.size(44.dp)
+-                        ) {
+-                            Icon(
+-                                imageVector = Icons.Filled.KeyboardArrowDown,
+-                                contentDescription = "关闭",
+-                                tint = ImmersiveTitleDark.copy(alpha = 0.75f),
+-                                modifier = Modifier.size(30.dp)
+-                            )
+-                        }
++                        Icon(
++                            imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
++                            contentDescription = if (isFavorite) "取消收藏" else "收藏",
++                            tint = if (isFavorite) FavoriteRed else ImmersiveTitleDark.copy(alpha = 0.5f),
++                            modifier = Modifier.size(22.dp)
++                        )
+                     }
+ 
+-                    // 右下角悬浮播放/暂停胶囊
++                    // 右下角白色圆形播放/暂停按钮（无描边，轻投影）
++                    val playInteraction = remember { MutableInteractionSource() }
++                    val playPressed by playInteraction.collectIsPressedAsState()
++                    val playScale by animateFloatAsState(
++                        targetValue = if (playPressed) 0.90f else 1f,
++                        animationSpec = spring(
++                            dampingRatio = Spring.DampingRatioMediumBouncy,
++                            stiffness = Spring.StiffnessMedium
++                        ),
++                        label = "landscapePlayScale"
++                    )
+                     Surface(
+-                        onClick = onPlayPause,
+-                        shape = RoundedCornerShape(50),
+-                        color = Color.White.copy(alpha = 0.92f),
+-                        shadowElevation = 10.dp,
++                        shape = CircleShape,
++                        color = Color.White.copy(alpha = 0.96f),
++                        shadowElevation = 8.dp,
+                         modifier = Modifier
+                             .align(Alignment.BottomEnd)
+                             .navigationBarsPadding()
+-                            .padding(end = 28.dp, bottom = 18.dp)
++                            .padding(end = 32.dp, bottom = 22.dp)
++                            .size(64.dp)
+                     ) {
+-                        Box(
+-                            modifier = Modifier.padding(horizontal = 32.dp, vertical = 18.dp),
+-                            contentAlignment = Alignment.Center
++                        IconButton(
++                            onClick = onPlayPause,
++                            interactionSource = playInteraction,
++                            modifier = Modifier
++                                .fillMaxSize()
++                                .scale(playScale)
+                         ) {
+                             Icon(
+                                 imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+@@ -658,14 +721,35 @@ fun LyricFullScreen(
+                 }
+             }
+ 
+-            // 底部控制区：无音量小白条，样式切换 + 播放控制浮于渐变之上（TV 用下方自动隐藏 overlay，横屏沉浸式仅右下悬浮胶囊）
++            // 底部控制区：进度条 + 样式切换 + 播放控制（TV 用下方自动隐藏 overlay，横屏沉浸式仅右下悬浮胶囊）
+             if (!BuildConfig.IS_TV && !isLandscape) {
+                 Column(
+                     modifier = Modifier
+                         .fillMaxWidth()
+                         .navigationBarsPadding()
+-                        .padding(horizontal = 20.dp, vertical = 14.dp)
++                        // 底部渐变遮罩：歌词滑到底部时柔和过渡到控制区，避免硬裁切
++                        .background(
++                            Brush.verticalGradient(
++                                colors = listOf(
++                                    Color.Transparent,
++                                    Color.Black.copy(alpha = 0.40f),
++                                    Color.Black.copy(alpha = 0.74f)
++                                )
++                            )
++                        )
++                        .padding(start = 24.dp, end = 24.dp, top = 34.dp, bottom = 10.dp)
+                 ) {
++                    // 播放进度：可拖动定位，两端显示已播放/总时长（时长未知时不占位）
++                    if (duration > 0L) {
++                        AppleProgressBar(
++                            currentPosition = currentPosition,
++                            duration = duration,
++                            onProgressChange = onSeek
++                        )
++
++                        Spacer(modifier = Modifier.height(14.dp))
++                    }
++
+                     // 样式切换（玻璃质感胶囊，独立一行）
+                     val hasTranslation = lyric?.lrcArray?.any {
+                         !it.trText.isNullOrBlank() || !it.romanizedText.isNullOrBlank()
+@@ -688,7 +772,7 @@ fun LyricFullScreen(
+                         }
+                     }
+ 
+-                    Spacer(modifier = Modifier.height(14.dp))
++                    Spacer(modifier = Modifier.height(18.dp))
+ 
+                     // 播放控制（上一首/播放暂停/下一首）
+                     Row(
+@@ -699,45 +783,77 @@ fun LyricFullScreen(
+                         // 上一首
+                         IconButton(
+                             onClick = onPrevious,
+-                            modifier = Modifier.size(44.dp)
++                            modifier = Modifier.size(52.dp)
+                         ) {
+                             Icon(
+                                 imageVector = Icons.Filled.SkipPrevious,
+                                 contentDescription = "上一首",
+-                                tint = Color.White,
+-                                modifier = Modifier.size(30.dp)
++                                tint = Color.White.copy(alpha = 0.92f),
++                                modifier = Modifier.size(34.dp)
+                             )
+                         }
+ 
+-                        // 播放/暂停（白色圆形主按钮）
++                        Spacer(modifier = Modifier.width(30.dp))
++
++                        // 播放/暂停（白色圆形主按钮：按压缩放 + 图标缩放切换）
++                        val playInteraction = remember { MutableInteractionSource() }
++                        val playPressed by playInteraction.collectIsPressedAsState()
++                        val playScale by animateFloatAsState(
++                            targetValue = if (playPressed) 0.90f else 1f,
++                            animationSpec = spring(
++                                dampingRatio = Spring.DampingRatioMediumBouncy,
++                                stiffness = Spring.StiffnessMedium
++                            ),
++                            label = "lyricPlayScale"
++                        )
+                         Surface(
+                             shape = CircleShape,
+-                            color = Color.White.copy(alpha = 0.92f),
+-                            modifier = Modifier.size(52.dp)
++                            color = Color.White.copy(alpha = 0.94f),
++                            shadowElevation = 12.dp,
++                            modifier = Modifier.size(64.dp)
+                         ) {
+-                            IconButton(onClick = onPlayPause) {
+-                                Icon(
+-                                    imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+-                                    contentDescription = if (isPlaying) "暂停" else "播放",
+-                                    tint = Color.Black,
+-                                    modifier = Modifier.size(28.dp)
+-                                )
++                            IconButton(
++                                onClick = onPlayPause,
++                                interactionSource = playInteraction,
++                                modifier = Modifier
++                                    .fillMaxSize()
++                                    .scale(playScale)
++                            ) {
++                                AnimatedContent(
++                                    targetState = isPlaying,
++                                    transitionSpec = {
++                                        (scaleIn(initialScale = 0.6f, animationSpec = tween(180)) + fadeIn(tween(140))) togetherWith
++                                                (scaleOut(targetScale = 0.6f, animationSpec = tween(140)) + fadeOut(tween(100)))
++                                    },
++                                    label = "lyricPlayIcon"
++                                ) { playing ->
++                                    Icon(
++                                        imageVector = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
++                                        contentDescription = if (playing) "暂停" else "播放",
++                                        tint = Color.Black,
++                                        modifier = Modifier.size(30.dp)
++                                    )
++                                }
+                             }
+                         }
+ 
++                        Spacer(modifier = Modifier.width(30.dp))
++
+                         // 下一首
+                         IconButton(
+                             onClick = onNext,
+-                            modifier = Modifier.size(44.dp)
++                            modifier = Modifier.size(52.dp)
+                         ) {
+                             Icon(
+                                 imageVector = Icons.Filled.SkipNext,
+                                 contentDescription = "下一首",
+-                                tint = Color.White,
+-                                modifier = Modifier.size(30.dp)
++                                tint = Color.White.copy(alpha = 0.92f),
++                                modifier = Modifier.size(34.dp)
+                             )
+                         }
+                     }
++
++                    Spacer(modifier = Modifier.height(6.dp))
+                 }
+             }
+         }
+@@ -894,6 +1010,7 @@ private fun TvLyricActionButton(
+ 
+ /**
+  * 玻璃质感样式切换胶囊按钮
++ * 选中态白色高亮 + 内容反色，切换时颜色与缩放平滑过渡（TV 聚焦额外加主题色描边）
+  */
+ @Composable
+ private fun GlassStyleChip(
+@@ -903,23 +1020,40 @@ private fun GlassStyleChip(
+ ) {
+     val interactionSource = remember { MutableInteractionSource() }
+     val focused by interactionSource.collectIsFocusedAsState()
++    val containerColor by animateColorAsState(
++        targetValue = if (selected) Color.White.copy(alpha = 0.94f) else Color.White.copy(alpha = 0.14f),
++        animationSpec = tween(220),
++        label = "chipContainer"
++    )
++    val contentColor by animateColorAsState(
++        targetValue = if (selected) Color.Black else Color.White.copy(alpha = 0.86f),
++        animationSpec = tween(220),
++        label = "chipContent"
++    )
++    val chipScale by animateFloatAsState(
++        targetValue = if (selected || (BuildConfig.IS_TV && focused)) 1.05f else 1f,
++        animationSpec = ExpressiveSprings.bouncy(),
++        label = "chipScale"
++    )
+     Surface(
+         onClick = onClick,
+         interactionSource = interactionSource,
+         shape = RoundedCornerShape(50),
+-        color = if (selected) Color.White.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.16f),
++        color = containerColor,
+         border = if (BuildConfig.IS_TV && focused) {
++            // 遥控器聚焦时才需要高对比描边；手机端保持无描边的纯净胶囊
+             BorderStroke(2.5.dp, MaterialTheme.colorScheme.primary)
+         } else {
+             null
+         },
+-        modifier = Modifier.scale(if (BuildConfig.IS_TV && focused) 1.06f else 1f)
++        modifier = Modifier.scale(chipScale)
+     ) {
+         Text(
+             text = label,
+-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+-            style = MaterialTheme.typography.labelSmall,
+-            color = if (selected) Color.Black else Color.White
++            modifier = Modifier.padding(horizontal = 15.dp, vertical = 9.dp),
++            style = MaterialTheme.typography.labelMedium,
++            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
++            color = contentColor
+         )
+     }
+ }
+diff --git a/app/src/main/java/com/alger/music/ui/screens/LyricScreen.kt b/app/src/main/java/com/alger/music/ui/screens/LyricScreen.kt
+index 558e61f..9c437b7 100644
+--- a/app/src/main/java/com/alger/music/ui/screens/LyricScreen.kt
++++ b/app/src/main/java/com/alger/music/ui/screens/LyricScreen.kt
+@@ -39,6 +39,7 @@ fun LyricScreen(
+     LyricFullScreen(
+         lyric = lyric,
+         currentPosition = playerState.currentPosition,
++        duration = playerState.duration,
+         songTitle = currentSong?.title ?: "",
+         artistName = currentSong?.artist ?: "",
+         artistId = currentSong?.artistId,
+@@ -67,6 +68,7 @@ fun LyricScreen(
+         onPrevious = { playerViewModel.playPrevious() },
+         volume = playerState.volume,
+         onVolumeChange = { playerViewModel.setVolume(it) },
++        onSeek = { playerViewModel.seekTo(it) },
+         onDismiss = onNavigateBack,
+         onLyricClick = { index ->
+             // 点击歌词行跳转到对应进度
