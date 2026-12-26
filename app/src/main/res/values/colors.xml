@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ==================== 主色调 ==================== -->
+    
+    <!-- 紫色系 -->
+    <color name="purple_80">#D0BCFF</color>
+    <color name="purple_40">#6650A4</color>
+    <color name="purple_20">#332880</color>
+    <color name="purple_10">#190080</color>
+    <color name="purple_90">#EADDFF</color>
+    <color name="purple_100">#FFFBFE</color>
+    
+    <!-- 紫灰色系 -->
+    <color name="purple_grey_80">#CCC2DC</color>
+    <color name="purple_grey_40">#625B71</color>
+    <color name="purple_grey_30">#49454F</color>
+    <color name="purple_grey_20">#332D41</color>
+    <color name="purple_grey_10">#1D192B</color>
+    <color name="purple_grey_90">#E8DEF8</color>
+    <color name="purple_grey_100">#FFFBFE</color>
+    <color name="purple_grey_50">#79747E</color>
+    
+    <!-- 粉色系 -->
+    <color name="pink_80">#EFB8C8</color>
+    <color name="pink_40">#7D5260</color>
+    <color name="pink_20">#3D2A40</color>
+    <color name="pink_10">#1D0A20</color>
+    <color name="pink_30">#492532</color>
+    <color name="pink_90">#FFD8E4</color>
+    <color name="pink_100">#FFFBFF</color>
+    
+    <!-- ==================== 错误色 ==================== -->
+    
+    <color name="red_80">#FFB4AB</color>
+    <color name="red_40">#B3261E</color>
+    <color name="red_20">#601410</color>
+    <color name="red_10">#300808</color>
+    <color name="red_30">#8C1D18</color>
+    <color name="red_90">#F9DEDC</color>
+    <color name="red_100">#FFFBFF</color>
+    
+    <!-- ==================== 深色主题背景色 ==================== -->
+    
+    <color name="dark_background">#1C1B1F</color>
+    <color name="dark_on_background">#E6E1E5</color>
+    <color name="dark_surface">#1C1B1F</color>
+    <color name="dark_on_surface">#E6E1E5</color>
+    <color name="dark_inverse_surface">#E6E1E5</color>
+    <color name="dark_inverse_on_surface">#313033</color>
+    
+    <!-- ==================== 浅色主题背景色 ==================== -->
+    
+    <color name="light_background">#FFFBFE</color>
+    <color name="light_on_background">#1C1B1F</color>
+    <color name="light_surface">#FFFBFE</color>
+    <color name="light_on_surface">#1C1B1F</color>
+    <color name="light_inverse_surface">#313033</color>
+    <color name="light_inverse_on_surface">#F4EFF4</color>
+    
+    <!-- ==================== 音乐播放器专用颜色 ==================== -->
+    
+    <!-- 播放进度条颜色 -->
+    <color name="progress_active">#6650A4</color>
+    <color name="progress_inactive">#EADDFF</color>
+    <color name="progress_buffered">#79747E</color>
+    
+    <!-- 播放控制按钮颜色 -->
+    <color name="play_button_primary">#6650A4</color>
+    <color name="play_button_secondary">#625B71</color>
+    
+    <!-- 专辑封面渐变色 -->
+    <color name="album_gradient_start">#6650A4</color>
+    <color name="album_gradient_end">#D0BCFF</color>
+    
+    <!-- 歌词高亮颜色 -->
+    <color name="lyric_highlight">#D0BCFF</color>
+    <color name="lyric_normal">#79747E</color>
+    <color name="lyric_future">#49454F</color>
+    
+    <!-- ==================== 其他颜色 ==================== -->
+    
+    <!-- 透明色 -->
+    <color name="transparent">#00000000</color>
+    <color name="semi_transparent_black">#80000000</color>
+    <color name="semi_transparent_white">#80FFFFFF</color>
+    
+    <!-- 分隔线颜色 -->
+    <color name="divider_light">#E8DEF8</color>
+    <color name="divider_dark">#49454F</color>
+    
+    <!-- 卡片背景色 -->
+    <color name="card_light">#FFFBFE</color>
+    <color name="card_dark">#2B2930</color>
+    
+    <!-- 阴影颜色 -->
+    <color name="shadow_light">#1A000000</color>
+    <color name="shadow_dark">#1AFFFFFF</color>
+    
+    <!-- ==================== 基础颜色 ==================== -->
+    
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="gray">#808080</color>
+    <color name="gray_light">#CCCCCC</color>
+    <color name="gray_dark">#333333</color>
+    
+    <!-- ==================== 状态颜色 ==================== -->
+    
+    <color name="success">#4CAF50</color>
+    <color name="warning">#FF9800</color>
+    <color name="error">#F44336</color>
+    <color name="info">#2196F3</color>
+    
+</resources>

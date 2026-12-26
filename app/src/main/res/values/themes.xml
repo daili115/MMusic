@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ==================== 浅色主题 ==================== -->
+    
+    <style name="Theme.AlgerMusic" parent="Theme.Material3.Light.NoActionBar">
+        <!-- 主色调 -->
+        <item name="colorPrimary">@color/purple_40</item>
+        <item name="colorOnPrimary">@color/purple_100</item>
+        <item name="colorPrimaryContainer">@color/purple_90</item>
+        <item name="colorOnPrimaryContainer">@color/purple_10</item>
+        
+        <!-- 次色调 -->
+        <item name="colorSecondary">@color/purple_grey_40</item>
+        <item name="colorOnSecondary">@color/purple_grey_100</item>
+        <item name="colorSecondaryContainer">@color/purple_grey_90</item>
+        <item name="colorOnSecondaryContainer">@color/purple_grey_10</item>
+        
+        <!-- 第三色调 -->
+        <item name="colorTertiary">@color/pink_40</item>
+        <item name="colorOnTertiary">@color/pink_100</item>
+        <item name="colorTertiaryContainer">@color/pink_90</item>
+        <item name="colorOnTertiaryContainer">@color/pink_10</item>
+        
+        <!-- 错误色 -->
+        <item name="colorError">@color/red_40</item>
+        <item name="colorOnError">@color/red_100</item>
+        <item name="colorErrorContainer">@color/red_90</item>
+        <item name="colorOnErrorContainer">@color/red_10</item>
+        
+        <!-- 背景色 -->
+        <item name="android:colorBackground">@color/light_background</item>
+        <item name="colorOnBackground">@color/light_on_background</item>
+        
+        <!-- 表面色 -->
+        <item name="colorSurface">@color/light_surface</item>
+        <item name="colorOnSurface">@color/light_on_surface</item>
+        <item name="colorSurfaceVariant">@color/purple_grey_90</item>
+        <item name="colorOnSurfaceVariant">@color/purple_grey_40</item>
+
+        <!-- 轮廓色 -->
+        <item name="colorOutline">@color/purple_grey_50</item>
+        <item name="colorOutlineVariant">@color/purple_grey_90</item>
+        
+        <!-- 状态栏 -->
+        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        
+        <!-- 导航栏 -->
+        <item name="android:navigationBarColor">@color/transparent</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        
+        <!-- 窗口背景 -->
+        <item name="android:windowBackground">@color/light_background</item>
+        
+        <!-- 动画 -->
+        <item name="android:windowAnimationStyle">@style/Animation.Activity</item>
+        
+        <!-- 深色模式 -->
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    
+    <!-- ==================== 深色主题 ==================== -->
+    
+    <style name="Theme.AlgerMusic.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- 主色调 -->
+        <item name="colorPrimary">@color/purple_80</item>
+        <item name="colorOnPrimary">@color/purple_20</item>
+        <item name="colorPrimaryContainer">@color/purple_grey_30</item>
+        <item name="colorOnPrimaryContainer">@color/purple_grey_80</item>
+        
+        <!-- 次色调 -->
+        <item name="colorSecondary">@color/purple_grey_80</item>
+        <item name="colorOnSecondary">@color/purple_grey_20</item>
+        <item name="colorSecondaryContainer">@color/purple_grey_30</item>
+        <item name="colorOnSecondaryContainer">@color/purple_grey_80</item>
+        
+        <!-- 第三色调 -->
+        <item name="colorTertiary">@color/pink_80</item>
+        <item name="colorOnTertiary">@color/pink_20</item>
+        <item name="colorTertiaryContainer">@color/pink_30</item>
+        <item name="colorOnTertiaryContainer">@color/pink_80</item>
+        
+        <!-- 错误色 -->
+        <item name="colorError">@color/red_80</item>
+        <item name="colorOnError">@color/red_20</item>
+        <item name="colorErrorContainer">@color/red_30</item>
+        <item name="colorOnErrorContainer">@color/red_80</item>
+        
+        <!-- 背景色 -->
+        <item name="android:colorBackground">@color/dark_background</item>
+        <item name="colorOnBackground">@color/dark_on_background</item>
+        
+        <!-- 表面色 -->
+        <item name="colorSurface">@color/dark_surface</item>
+        <item name="colorOnSurface">@color/dark_on_surface</item>
+        <item name="colorSurfaceVariant">@color/purple_grey_30</item>
+        <item name="colorOnSurfaceVariant">@color/purple_grey_80</item>
+
+        <!-- 轮廓色 -->
+        <item name="colorOutline">@color/purple_grey_80</item>
+        <item name="colorOutlineVariant">@color/purple_grey_30</item>
+        
+        <!-- 状态栏 -->
+        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        
+        <!-- 导航栏 -->
+        <item name="android:navigationBarColor">@color/transparent</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        
+        <!-- 窗口背景 -->
+        <item name="android:windowBackground">@color/dark_background</item>
+        
+        <!-- 动画 -->
+        <item name="android:windowAnimationStyle">@style/Animation.Activity</item>
+    </style>
+    
+    <!-- ==================== 启动页主题 ==================== -->
+    
+    <style name="Theme.AlgerMusic.Splash" parent="Theme.AlgerMusic">
+        <!-- 启动页背景 -->
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        
+        <!-- 全屏显示 -->
+        <item name="android:windowFullscreen">false</item>
+        
+        <!-- 禁用动画 -->
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    
+    <!-- ==================== 组件样式 ==================== -->
+    
+    <!-- 卡片样式 -->
+    <style name="Widget.AlgerMusic.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/card_light</item>
+        <item name="cardCornerRadius">8dp</item>
+        <item name="cardElevation">4dp</item>
+    </style>
+    
+    <!-- 卡片样式（深色） -->
+    <style name="Widget.AlgerMusic.Card.Dark">
+        <item name="cardBackgroundColor">@color/card_dark</item>
+    </style>
+    
+    <!-- 播放控制按钮样式 -->
+    <style name="Widget.AlgerMusic.PlayButton" parent="Widget.Material3.Button">
+        <item name="iconSize">24dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="backgroundTint">@color/play_button_primary</item>
+    </style>
+    
+    <!-- 播放控制按钮样式（次要） -->
+    <style name="Widget.AlgerMusic.PlayButton.Secondary">
+        <item name="backgroundTint">@color/play_button_secondary</item>
+    </style>
+    
+    <!-- 进度条样式 -->
+    <style name="Widget.AlgerMusic.ProgressBar" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="indicatorColor">@color/progress_active</item>
+        <item name="trackColor">@color/progress_inactive</item>
+    </style>
+    
+    <!-- ==================== 文本样式 ==================== -->
+    
+    <!-- 歌曲标题样式 -->
+    <style name="TextAppearance.AlgerMusic.SongTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/light_on_surface</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    
+    <!-- 歌手/专辑名称样式 -->
+    <style name="TextAppearance.AlgerMusic.ArtistAlbum" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/purple_grey_40</item>
+    </style>
+    
+    <!-- 播放时间样式 -->
+    <style name="TextAppearance.AlgerMusic.PlayTime" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/purple_grey_50</item>
+    </style>
+    
+    <!-- 歌词文本样式 -->
+    <style name="TextAppearance.AlgerMusic.Lyric" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/lyric_normal</item>
+    </style>
+    
+    <!-- 歌词高亮文本样式 -->
+    <style name="TextAppearance.AlgerMusic.Lyric.Highlight">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/lyric_highlight</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    
+    <!-- ==================== 动画样式 ==================== -->
+    
+    <style name="Animation.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/slide_out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/slide_in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_out_right</item>
+    </style>
+    
+</resources>

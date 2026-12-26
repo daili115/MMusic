@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ==================== 应用信息 ==================== -->
+    
+    <!-- 应用名称 -->
+    <string name="app_name">MMusic</string>
+    <string name="app_name_en">MMusic</string>
+    <string name="app_version">1.0.0</string>
+    
+    <!-- ==================== 通知渠道 ==================== -->
+    
+    <string name="notification_channel_playback">音乐播放</string>
+    <string name="notification_channel_playback_desc">显示当前播放歌曲和控制按钮</string>
+    <string name="notification_channel_download">下载管理</string>
+    <string name="notification_channel_download_desc">显示下载进度和状态</string>
+    <string name="notification_channel_error">错误提示</string>
+    <string name="notification_channel_error_desc">显示播放错误和异常信息</string>
+    
+    <!-- ==================== 底部导航 ==================== -->
+    
+    <string name="nav_home">首页</string>
+    <string name="nav_search">发现</string>
+    <string name="nav_local">本地</string>
+    <string name="nav_settings">我的</string>
+    
+    <!-- ==================== 播放器 ==================== -->
+    
+    <string name="player_play">播放</string>
+    <string name="player_pause">暂停</string>
+    <string name="player_stop">停止</string>
+    <string name="player_next">下一首</string>
+    <string name="player_previous">上一首</string>
+    <string name="player_shuffle">随机播放</string>
+    <string name="player_repeat">循环播放</string>
+    <string name="player_repeat_one">单曲循环</string>
+    <string name="player_repeat_all">列表循环</string>
+    <string name="player_sequence">顺序播放</string>
+    <string name="player_intelligence">心动模式</string>
+    
+    <!-- 播放器状态 -->
+    <string name="player_state_playing">正在播放</string>
+    <string name="player_state_paused">已暂停</string>
+    <string name="player_state_stopped">已停止</string>
+    <string name="player_state_loading">正在加载</string>
+    <string name="player_state_error">播放出错</string>
+    <string name="player_state_buffering">正在缓冲</string>
+    
+    <!-- 播放器通知 -->
+    <string name="notification_playing">正在播放：%s</string>
+    <string name="notification_paused">已暂停：%s</string>
+    
+    <!-- ==================== 首页 ==================== -->
+    
+    <string name="home_banner">推荐</string>
+    <string name="home_recommend">每日推荐</string>
+    <string name="home_top_list">排行榜</string>
+    <string name="home_new_song">新歌速递</string>
+    <string name="hot_search">热门搜索</string>
+    
+    <!-- ==================== 搜索 ==================== -->
+    
+    <string name="search_hint">搜索歌曲、歌手、专辑</string>
+    <string name="search_history">搜索历史</string>
+    <string name="search_clear_history">清空历史</string>
+    <string name="search_result">搜索结果</string>
+    <string name="search_song">歌曲</string>
+    <string name="search_artist">歌手</string>
+    <string name="search_album">专辑</string>
+    <string name="search_playlist">歌单</string>
+    <string name="search_mv">MV</string>
+    <string name="search_no_result">未找到相关结果</string>
+    
+    <!-- ==================== 歌单 ==================== -->
+    
+    <string name="playlist">歌单</string>
+    <string name="playlist_detail">歌单详情</string>
+    <string name="playlist_play_all">播放全部</string>
+    <string name="playlist_collect">收藏</string>
+    <string name="playlist_share">分享</string>
+    <string name="playlist_download">下载</string>
+    <string name="playlist_comment">评论</string>
+    <string name="playlist_create">创建歌单</string>
+    <string name="playlist_edit">编辑歌单</string>
+    <string name="playlist_delete">删除歌单</string>
+    <string name="playlist_rename">重命名</string>
+    <string name="playlist_add_to">添加到歌单</string>
+    <string name="playlist_remove_from">从歌单移除</string>
+    <string name="playlist_count">%d首歌曲</string>
+    <string name="playlist_play_count">播放%d次</string>
+    
+    <!-- ==================== 专辑 ==================== -->
+    
+    <string name="album">专辑</string>
+    <string name="album_detail">专辑详情</string>
+    <string name="album_artist">歌手：%s</string>
+    <string name="album_date">发行：%s</string>
+    <string name="album_company">发行公司：%s</string>
+    
+    <!-- ==================== 歌手 ==================== -->
+    
+    <string name="artist">歌手</string>
+    <string name="artist_detail">歌手详情</string>
+    <string name="artist_fans">粉丝：%d</string>
+    <string name="artist_song">歌曲：%d首</string>
+    <string name="artist_album">专辑：%d张</string>
+    <string name="artist_mv">MV：%d个</string>
+    <string name="artist_follow">关注</string>
+    <string name="artist_unfollow">取消关注</string>
+    
+    <!-- ==================== 歌曲 ==================== -->
+    
+    <string name="song">歌曲</string>
+    <string name="song_detail">歌曲详情</string>
+    <string name="song_play">播放</string>
+    <string name="song_add_to_playlist">添加到歌单</string>
+    <string name="song_download">下载</string>
+    <string name="song_share">分享</string>
+    <string name="song_comment">评论</string>
+    <string name="song_like">喜欢</string>
+    <string name="song_dislike">取消喜欢</string>
+    <string name="song_similar">相似歌曲</string>
+    <string name="song_lyric">歌词</string>
+    <string name="song_info">歌曲信息</string>
+    <string name="song_source">来源：%s</string>
+    <string name="song_quality">音质：%s</string>
+    <string name="song_size">大小：%s</string>
+    <string name="song_format">格式：%s</string>
+    
+    <!-- ==================== 歌词 ==================== -->
+    
+    <string name="lyric">歌词</string>
+    <string name="lyric_loading">正在加载歌词</string>
+    <string name="lyric_error">歌词加载失败</string>
+    <string name="lyric_no">暂无歌词</string>
+    <string name="lyric_translate">翻译歌词</string>
+    
+    <!-- ==================== 本地音乐 ==================== -->
+    
+    <string name="local_music">本地音乐</string>
+    <string name="local_scan">扫描本地音乐</string>
+    <string name="local_scanning">正在扫描</string>
+    <string name="local_scan_complete">扫描完成，找到%d首歌曲</string>
+    <string name="local_no_music">暂无本地音乐</string>
+    <string name="local_folder">文件夹</string>
+    <string name="local_artist">歌手</string>
+    <string name="local_album">专辑</string>
+    
+    <!-- ==================== 下载 ==================== -->
+    
+    <string name="download">下载</string>
+    <string name="download_manager">下载管理</string>
+    <string name="download_downloading">正在下载</string>
+    <string name="download_completed">下载完成</string>
+    <string name="download_failed">下载失败</string>
+    <string name="download_paused">已暂停</string>
+    <string name="download_waiting">等待下载</string>
+    <string name="download_progress">%d%%</string>
+    <string name="download_speed">%s/s</string>
+    <string name="download_pause">暂停</string>
+    <string name="download_resume">继续</string>
+    <string name="download_retry">重试</string>
+    <string name="download_cancel">取消</string>
+    <string name="download_delete">删除</string>
+    <string name="download_clear">清空</string>
+    <string name="download_all">全部下载</string>
+    <string name="download_no_task">暂无下载任务</string>
+    
+    <!-- 下载通知渠道 -->
+    <string name="notification_channel_download_complete">下载完成</string>
+    <string name="notification_channel_download_complete_desc">显示下载完成通知</string>
+    <string name="notification_channel_download_error">下载错误</string>
+    <string name="notification_channel_download_error_desc">显示下载失败通知</string>
+    
+    <!-- 下载通知文本 -->
+    <string name="download_progress_text">%s / %s (%d%%)</string>
+    <string name="download_complete_title">下载完成</string>
+    <string name="download_failed_title">下载失败</string>
+    <string name="download_failed_text">%1$s - %2$s</string>
+    <string name="download_error_unknown">未知错误</string>
+    <string name="download_batch_title">批量下载</string>
+    <string name="download_batch_progress">已完成 %1$d / %2$d 首</string>
+    <string name="download_batch_complete_title">批量下载完成</string>
+    <string name="download_batch_complete">成功下载 %1$d / %2$d 首</string>
+    <string name="download_batch_failed">，失败 %d 首</string>
+    
+    <!-- 歌词下载 -->
+    <string name="download_lyric_success">歌词下载成功</string>
+    <string name="download_lyric_failed">歌词下载失败</string>
+    <string name="download_lyric_no_content">该歌曲没有歌词</string>
+    
+    <!-- ==================== 最近播放 ==================== -->
+    
+    <string name="recent_play">最近播放</string>
+    <string name="recent_clear">清空记录</string>
+    <string name="recent_no">暂无播放记录</string>
+    <string name="recent_today">今天</string>
+    <string name="recent_week">本周</string>
+    <string name="recent_month">本月</string>
+    
+    <!-- ==================== 收藏 ==================== -->
+    
+    <string name="favorite">我的收藏</string>
+    <string name="favorite_song">收藏歌曲</string>
+    <string name="favorite_playlist">收藏歌单</string>
+    <string name="favorite_album">收藏专辑</string>
+    <string name="favorite_artist">关注歌手</string>
+    <string name="favorite_no">暂无收藏</string>
+    
+    <!-- ==================== 设置 ==================== -->
+    
+    <string name="settings">设置</string>
+    <string name="settings_general">通用设置</string>
+    <string name="settings_player">播放设置</string>
+    <string name="settings_quality">音质设置</string>
+    <string name="settings_download">下载设置</string>
+    <string name="settings_display">显示设置</string>
+    <string name="settings_about">关于</string>
+    
+    <!-- 播放设置 -->
+    <string name="settings_player_auto_play">自动播放</string>
+    <string name="settings_player_auto_play_desc">打开应用后自动播放上次的歌曲</string>
+    <string name="settings_player_cache">播放缓存</string>
+    <string name="settings_player_cache_desc">缓存播放过的歌曲，提高播放速度</string>
+    <string name="settings_player_cache_size">缓存大小</string>
+    <string name="settings_player_cache_clear">清除缓存</string>
+    <string name="settings_player_skip">跳过无声片段</string>
+    <string name="settings_player_skip_desc">自动跳过歌曲开头和结尾的无声片段</string>
+    <string name="settings_player_crossfade">淡入淡出</string>
+    <string name="settings_player_crossfade_desc">歌曲切换时使用淡入淡出效果</string>
+    <string name="settings_player_crossfade_duration">淡入淡出时长</string>
+    
+    <!-- 音质设置 -->
+    <string name="settings_quality_online">在线播放音质</string>
+    <string name="settings_quality_download">下载音质</string>
+    <string name="quality_standard">标准音质</string>
+    <string name="quality_high">高品质</string>
+    <string name="quality_lossless">无损音质</string>
+    <string name="quality_hires">Hi-Res音质</string>
+    <string name="quality_auto">自动选择</string>
+    
+    <!-- 下载设置 -->
+    <string name="settings_download_path">下载路径</string>
+    <string name="settings_download_concurrent">同时下载任务数</string>
+    <string name="settings_download_wifi">仅WiFi下载</string>
+    <string name="settings_download_wifi_desc">仅在WiFi网络下下载歌曲</string>
+    
+    <!-- 显示设置 -->
+    <string name="settings_display_theme">主题</string>
+    <string name="theme_light">浅色主题</string>
+    <string name="theme_dark">深色主题</string>
+    <string name="theme_auto">跟随系统</string>
+    <string name="settings_display_language">语言</string>
+    <string name="language_chinese">中文</string>
+    <string name="language_english">英文</string>
+    <string name="language_auto">跟随系统</string>
+    
+    <!-- ==================== 用户 ==================== -->
+    
+    <string name="user">用户</string>
+    <string name="user_login">登录</string>
+    <string name="user_logout">退出登录</string>
+    <string name="user_register">注册</string>
+    <string name="user_profile">个人资料</string>
+    <string name="user_avatar">头像</string>
+    <string name="user_nickname">昵称</string>
+    <string name="user_gender">性别</string>
+    <string name="user_signature">签名</string>
+    <string name="user_level">等级</string>
+    <string name="user_vip">VIP会员</string>
+    
+    <!-- ==================== MV ==================== -->
+    
+    <string name="mv">MV</string>
+    <string name="mv_play">播放MV</string>
+    <string name="mv_download">下载MV</string>
+    <string name="mv_share">分享MV</string>
+    <string name="mv_quality">画质选择</string>
+    <string name="mv_quality_sd">标清</string>
+    <string name="mv_quality_hd">高清</string>
+    <string name="mv_quality_fhd">超清</string>
+    
+    <!-- ==================== 排行榜 ==================== -->
+    
+    <string name="top_list">排行榜</string>
+    <string name="top_list_hot">热歌榜</string>
+    <string name="top_list_new">新歌榜</string>
+    <string name="top_list_original">原创榜</string>
+    <string name="top_list_surge">飙升榜</string>
+    
+    <!-- ==================== 每日推荐 ==================== -->
+    
+    <string name="daily_recommend">每日推荐</string>
+    <string name="daily_recommend_desc">根据你的喜好推荐</string>
+    <string name="daily_recommend_refresh">刷新推荐</string>
+    
+    <!-- ==================== 电台 ==================== -->
+    
+    <string name="radio">电台</string>
+    <string name="radio_detail">电台详情</string>
+    <string name="radio_subscribe">订阅</string>
+    
+    <!-- ==================== 提示信息 ==================== -->
+    
+    <string name="tip_loading">正在加载</string>
+    <string name="tip_empty">暂无内容</string>
+    <string name="tip_error">加载失败</string>
+    <string name="tip_network_error">网络连接失败</string>
+    <string name="tip_retry">重试</string>
+    <string name="tip_refresh">刷新</string>
+    <string name="tip_confirm">确认</string>
+    <string name="tip_cancel">取消</string>
+    <string name="tip_ok">确定</string>
+    <string name="tip_delete">删除</string>
+    <string name="tip_edit">编辑</string>
+    <string name="tip_save">保存</string>
+    <string name="tip_copy">复制</string>
+    <string name="tip_share">分享</string>
+    <string name="tip_success">成功</string>
+    <string name="tip_failed">失败</string>
+    <string name="tip_permission_denied">权限被拒绝</string>
+    <string name="tip_permission_request">需要权限</string>
+    
+    <!-- ==================== 关于 ==================== -->
+    
+    <string name="about">关于</string>
+    <string name="about_version">版本</string>
+    <string name="about_author">作者</string>
+    <string name="about_source">源码</string>
+    <string name="about_license">许可证</string>
+    <string name="about_feedback">反馈</string>
+    <string name="about_update">检查更新</string>
+    <string name="about_rate">评分</string>
+    <string name="about_share">分享应用</string>
+    
+    <!-- ==================== 时间格式 ==================== -->
+    
+    <string name="time_minute_second">%02d:%02d</string>
+    <string name="time_hour_minute_second">%02d:%02d:%02d</string>
+    
+    <!-- ==================== 数量格式 ==================== -->
+    
+    <string name="count_song">%d首</string>
+    <string name="count_play">%d次播放</string>
+    <string name="count_fans">%d粉丝</string>
+    <string name="count_comment">%d评论</string>
+    <string name="count_like">%d喜欢</string>
+    <string name="count_share">%d分享</string>
+    
+</resources>

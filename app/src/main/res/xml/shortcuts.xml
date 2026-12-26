@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 播放快捷方式 -->
+    <shortcut
+        android:shortcutId="play"
+        android:enabled="true"
+        android:icon="@drawable/ic_play"
+        android:shortcutShortLabel="@string/player_play"
+        android:shortcutLongLabel="@string/player_play">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.alger.music"
+            android:targetClass="com.alger.music.MainActivity"/>
+        <categories android:name="android.shortcut.conversation"/>
+    </shortcut>
+    
+    <!-- 搜索快捷方式 -->
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/ic_music"
+        android:shortcutShortLabel="@string/nav_search"
+        android:shortcutLongLabel="@string/nav_search">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.alger.music"
+            android:targetClass="com.alger.music.MainActivity"/>
+        <categories android:name="android.shortcut.conversation"/>
+    </shortcut>
+    
+    <!-- 本地音乐快捷方式 -->
+    <shortcut
+        android:shortcutId="local"
+        android:enabled="true"
+        android:icon="@drawable/ic_music"
+        android:shortcutShortLabel="@string/nav_local"
+        android:shortcutLongLabel="@string/nav_local">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.alger.music"
+            android:targetClass="com.alger.music.MainActivity"/>
+        <categories android:name="android.shortcut.conversation"/>
+    </shortcut>
+</shortcuts>
